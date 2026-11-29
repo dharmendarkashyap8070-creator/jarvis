@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS Mobile Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 20%,#12334b,#050914 65%);color:#e6f7ff;font-family:system-ui,Arial,sans-serif;padding:20px}
+.wrap{max-width:480px;margin:auto}.head{text-align:center;margin:18px 0 24px}.head h1{letter-spacing:5px;color:#7de4ff;margin:0;font-size:30px}.head p{color:#8aa9bb;letter-spacing:2px;font-size:12px}
+.core{width:140px;height:140px;border:2px solid #38cfff;border-radius:50%;margin:22px auto;display:grid;place-items:center;box-shadow:0 0 25px #23bfff66,inset 0 0 25px #23bfff33;animation:pulse 3s infinite}.core span{font-size:34px;color:#9df1ff;text-shadow:0 0 18px #31caff}
+@keyframes pulse{50%{box-shadow:0 0 45px #23bfff88,inset 0 0 35px #23bfff55}}
+.status{text-align:center;color:#77e6ff;font-size:12px;letter-spacing:2px;margin-bottom:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{background:#101e30;border:1px solid #24445b;border-radius:16px;padding:18px;text-align:center;color:#e6f7ff;text-decoration:none;display:block;transition:.2s}.tile:hover{border-color:#50d8ff;transform:translateY(-2px)}.emoji{font-size:27px;display:block;margin-bottom:8px}.tile strong{display:block}.tile small{color:#8aa9bb}
+.panel{background:#0d1929;border:1px solid #24445b;border-radius:16px;padding:16px;margin-top:16px}.panel h2{font-size:15px;color:#7de4ff;margin:0 0 12px}input{width:100%;padding:12px;border-radius:10px;background:#06101d;border:1px solid #294b61;color:white;font-size:16px}button{border:1px solid #3bcaff;background:#103149;color:#bdefff;border-radius:10px;padding:12px;font-weight:600;cursor:pointer;width:100%;margin-top:10px}button:hover{background:#174563}.row{display:flex;gap:8px}.row button{flex:1}.note{font-size:11px;color:#829bad;line-height:1.5}.saved{color:#8af0b0;font-size:13px;margin-top:12px;overflow-wrap:anywhere}.footer{text-align:center;color:#637f93;font-size:11px;margin-top:22px}
+</style></head><body><div class="wrap">
+<div class="head"><h1>J.A.R.V.I.S.</h1><p>PERSONAL CONTROL CENTER</p></div>
+<div class="core"><span>◉</span></div><div class="status">● SYSTEM ONLINE</div>
+<div class="grid">
+<a class="tile" href="https://www.google.com" target="_blank" rel="noopener"><span class="emoji">🔎</span><strong>Google</strong><small>Search</small></a>
+<a class="tile" href="https://www.instagram.com" target="_blank" rel="noopener"><span class="emoji">📸</span><strong>Instagram</strong><small>Social media</small></a>
+<a class="tile" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="emoji">▶️</span><strong>YouTube</strong><small>Videos</small></a>
+<a class="tile" href="https://wa.me/" target="_blank" rel="noopener"><span class="emoji">💬</span><strong>WhatsApp</strong><small>Messaging</small></a>
+</div>
+<div class="panel"><h2>📱 Save a mobile number</h2><input id="phone" type="tel" inputmode="tel" placeholder="Enter mobile number"><div class="row"><button id="save">Save locally</button><button id="call">Call</button></div><div id="saved" class="saved"></div><p class="note">Number is stored in this browser on this device. Avoid saving anyone else's number without permission.</p></div>
+<div class="panel"><h2>🎙️ Voice commands</h2><div class="row"><button id="voice">🎤 Listen</button><button id="speak">🔊 Speak</button></div><input id="sayText" placeholder="Type text for JARVIS to speak" style="margin-top:10px"><div id="voiceStatus" class="note" style="margin-top:10px">Say “Google”, “Instagram”, “YouTube”, or “hello Jarvis”. Microphone permission may be needed.</div></div>
+<div class="footer">JARVIS • Mobile Dashboard</div></div>
+<script>
+const phone=document.getElementById('phone'),saved=document.getElementById('saved');
+function load(){let n=localStorage.getItem('jarvis_phone');if(n){phone.value=n;saved.textContent='Saved number: '+n;}}
+document.getElementById('save').onclick=()=>{let n=phone.value.trim();if(!n){saved.textContent='Please enter a number first.';return;}localStorage.setItem('jarvis_phone',n);saved.textContent='Saved number: '+n;};
+document.getElementById('call').onclick=()=>{let n=phone.value.trim()||localStorage.getItem('jarvis_phone');if(n)location.href='tel:'+n;else saved.textContent='Save or enter a number first.';};load();
+const vs=document.getElementById('voiceStatus'),btn=document.getElementById('voice');
+function speak(text){if(!('speechSynthesis' in window)){vs.textContent='Speech output is not supported in this browser.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';window.speechSynthesis.speak(u);}
+ document.getElementById('speak').onclick=()=>{let text=document.getElementById('sayText').value.trim()||'नमस्ते, मैं जार्विस हूँ। बताइए, मैं आपकी क्या सहायता करूँ?';speak(text);vs.textContent='Speaking…';};
+btn.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){vs.textContent='Voice recognition is not supported in this browser. Try Chrome.';speak('इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है।');return;}const r=new SR();r.lang='hi-IN';r.onstart=()=>{vs.textContent='Listening…';speak('जी, बोलिए।');};r.onerror=e=>vs.textContent='Mic error: '+e.error;r.onresult=e=>{let t=e.results[0][0].transcript.toLowerCase();vs.textContent='Heard: '+t;if(t.includes('google')){speak('गूगल खोल रहा हूँ');window.open('https://www.google.com','_blank');}else if(t.includes('instagram')){speak('इंस्टाग्राम खोल रहा हूँ');window.open('https://www.instagram.com','_blank');}else if(t.includes('youtube')){speak('यूट्यूब खोल रहा हूँ');window.open('https://www.youtube.com','_blank');}else if(t.includes('hello')||t.includes('jarvis')||t.includes('नमस्ते')){speak('नमस्ते। मैं तैयार हूँ। आप गूगल, इंस्टाग्राम या यूट्यूब खोलने को कह सकते हैं।');}else{vs.textContent+=' — command not recognized.';speak('यह कमांड समझ नहीं आया।');}};r.start();};
+</script></body></html>
